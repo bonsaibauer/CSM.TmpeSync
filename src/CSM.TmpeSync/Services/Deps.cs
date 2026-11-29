@@ -153,25 +153,14 @@ namespace CSM.TmpeSync.Services
                     if (plugin == null || !plugin.isEnabled)
                         continue;
 
-                    if (IsTmpeSyncPlugin(plugin))
-                        continue;
-
-                    var name = SafeName(plugin);
-                    if (!string.IsNullOrEmpty(name) && name.IndexOf("multiplayer", StringComparison.OrdinalIgnoreCase) >= 0)
-                        return plugin;
-
                     var instance = plugin.userModInstance;
                     if (instance == null)
                         continue;
 
-                    var type = instance.GetType();
-                    var assemblyName = type.Assembly.FullName ?? string.Empty;
-                    var ns = type.Namespace ?? string.Empty;
-                    if (assemblyName.StartsWith("CSM", StringComparison.OrdinalIgnoreCase) ||
-                        ns.StartsWith("CSM", StringComparison.OrdinalIgnoreCase))
-                    {
+                    var assemblyName = instance.GetType().Assembly.GetName().Name;
+
+                    if (string.Equals(assemblyName, "CSM", StringComparison.OrdinalIgnoreCase))
                         return plugin;
-                    }
                 }
             }
             catch (Exception ex)
